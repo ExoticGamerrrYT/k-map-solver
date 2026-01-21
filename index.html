@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karnaugh Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="background-glow"></div>
+  <header class="hero">
+    <div class="hero__text">
+      <p class="eyebrow">Mapa de Karnaugh interactivo</p>
+      <h1>Karnaugh Studio</h1>
+      <p class="lede">Dibuja, prueba y simplifica funciones booleanas de 2 a 4 variables. Sin pasos extra ni calculadoras externas.</p>
+      <div class="hero__actions">
+        <button id="btn-reset" class="btn ghost">Reiniciar mapa</button>
+        <button id="btn-random" class="btn primary">Relleno aleatorio</button>
+      </div>
+    </div>
+    <div class="hero__badge">
+      <span class="badge__title">Listo para enseñar</span>
+      <span class="badge__subtitle">Agrupa 1, 2, 4, 8 y 16 celdas</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card controls">
+      <div class="control-row">
+        <label for="var-count">Variables</label>
+        <select id="var-count">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4" selected>4</option>
+        </select>
+      </div>
+      <div class="control-row">
+        <label for="ones-input">Minterminos (1)</label>
+        <input id="ones-input" placeholder="ej: 0,1,2,5" />
+      </div>
+      <div class="control-row">
+        <label for="dc-input">No importa (X)</label>
+        <input id="dc-input" placeholder="ej: 4,7,12" />
+      </div>
+      <div class="control-actions">
+        <button id="btn-apply" class="btn secondary">Aplicar listas</button>
+        <button id="btn-fill-ones" class="btn ghost">Todo a 1</button>
+        <button id="btn-fill-zero" class="btn ghost">Todo a 0</button>
+      </div>
+      <div class="status-line">
+        <p id="status-msg" class="status">Listo</p>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="card map-card">
+        <div class="map-header">
+          <div>
+            <p class="label">Mapa de Karnaugh</p>
+            <p class="hint">Pulsa una celda para alternar 0 → 1 → X.</p>
+          </div>
+          <div class="legend">
+            <span class="chip chip-0">0</span>
+            <span class="chip chip-1">1</span>
+            <span class="chip chip-x">X</span>
+          </div>
+        </div>
+        <div class="map-names">
+          <label>Nombres de variables</label>
+          <div class="name-fields">
+            <input id="var-a" maxlength="2" value="A" />
+            <input id="var-b" maxlength="2" value="B" />
+            <input id="var-c" maxlength="2" value="C" />
+            <input id="var-d" maxlength="2" value="D" />
+          </div>
+        </div>
+        <div class="axis-picker">
+          <div class="axis-group">
+            <label>Variables en filas</label>
+            <div id="row-selects" class="axis-selects"></div>
+          </div>
+          <div class="axis-group">
+            <label>Variables en columnas</label>
+            <div id="col-preview" class="mono axis-preview">—</div>
+          </div>
+          <div class="axis-group swap-toggle">
+            <label>Orientación</label>
+            <label class="toggle">
+              <input id="swap-axes" type="checkbox" />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Intercambiar filas/columnas</span>
+            </label>
+            <p class="hint">Úsalo para tener 2 variables en filas y 1 en columnas con 3 variables.</p>
+          </div>
+        </div>
+        <div class="kmap-wrap">
+          <div id="kmap" class="kmap"></div>
+          <div id="group-overlay" class="group-overlay"></div>
+        </div>
+      </div>
+
+      <div class="card result-card">
+        <div class="result-line">
+          <div>
+            <p class="label">Expresión mínima (SOP)</p>
+            <p id="expr" class="expression">—</p>
+          </div>
+          <button id="btn-copy" class="btn tertiary">Copiar</button>
+        </div>
+        <div class="result-line">
+          <div>
+            <p class="label">Minterminos activos</p>
+            <p id="ones-list" class="mono">—</p>
+          </div>
+          <div>
+            <p class="label">No importa</p>
+            <p id="dc-list" class="mono">—</p>
+          </div>
+        </div>
+        <div class="result-line">
+          <p class="label">Validación rápida</p>
+          <p id="selftest" class="badge">Sin ejecutar</p>
+        </div>
+        <div class="result-line">
+          <p class="label">Totales (1 / X / 0)</p>
+          <p id="counts" class="mono">—</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card howto">
+      <h2>Cómo usar</h2>
+      <ol>
+        <li>Elige el número de variables y sus nombres.</li>
+        <li>Marca 1, 0 o X (no importa) en cada celda del mapa.</li>
+        <li>Opcional: pega minterminos y valores X y pulsa “Aplicar listas”.</li>
+        <li>Lee la expresión mínima. Pulsa copiar para reutilizarla.</li>
+      </ol>
+      <p class="hint">El motor utiliza Quine–McCluskey + selección de implicantes esenciales para asegurar la mínima suma de productos.</p>
+      <p class="hint">El mapa se ordena en código Gray por filas y columnas; las etiquetas laterales muestran los bits activos por eje.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
